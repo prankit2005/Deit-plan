@@ -1,56 +1,158 @@
-import { User } from "lucide-react"
-import React from "react"
+import { Key, Mail, User } from "lucide-react";
+import React, { useState } from "react";
+import { createUserWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import { db, auth, googleProvider } from "../../firebase";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { Link } from "react-router-dom";
 
-const Signup =() =>{
+const Signup = () => {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
 
-    return(
-        <div className="bg-gradient-to-br from-yellow-200 to-white min-h-screen px-6  flex justify-center items-center">
-            <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
-                <h2 className="text-2xl md:text-2xl text-gray-800 mb-6 font-bold text-center">Create Account</h2>
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-                <form 
-                className="flex flex-col gap-4">
-                    <div className="">
-                        <label className=" text-sm md:text-md font-bold text-gray-600">Name:</label>
-                        <div className="flex gap-2 items-center mt-2 border rounded md">
-                            <User/>
-                            <input type="name"
-                            className=" py-2 bg-gray-50 outline-none "
-                            placeholder="Enter your name"></input>
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-                        </div>
+    try {
+      const userData = await createUserWithEmailAndPassword(
+        auth,
+        form.email,
+        form.password
+      );
+      const user = userData.user;
 
-                    </div>
+      await setDoc(doc(db, "users", user.uid), {
+        name: form.name,
+        email: form.email,
+        uid: user.uid,
+        createdAt: serverTimestamp(),
+      });
 
-                      <div className="">
-                        <label className=" text-sm md:text-md font-bold text-gray-600">Email:</label>
-                        <div className="flex gap-2 items-center mt-2 border rounded md">
-                            <User/>
-                            <input type="text"
-                            className=" py-2 bg-gray-50 outline-none "
-                            placeholder="Enter your Email"></input>
+      alert("Signup Successful");
+    } catch (err) {
+      console.error("Error Happened: ", err.message);
+      alert("Error Happened, Please try again later.");
+    }
+  };
 
-                        </div>
+  const handleGoogle = async () => {
+    try {
+      const data = await signInWithPopup(auth, googleProvider);
+      const user = data.user;
 
-                    </div>
+      const ref = doc(db, "users", user.uid);
+      const already = await getDoc(ref);
 
-                      <div className="">
-                        <label className=" text-sm md:text-md font-bold text-gray-600">Password:</label>
-                        <div className="flex gap-2 items-center mt-2 border rounded md">
-                            <User/>
-                            <input type="text"
-                            className=" py-2 bg-gray-50 outline-none "
-                            placeholder="Enter your password"></input>
+      if (!already.exists()) {
+        await setDoc(ref, {
+          name: user.displayName,
+          email: user.email,
+          uid: user.uid,
+          createdAt: serverTimestamp(),
+        });
+      }
 
-                        </div>
+      alert("Signup Successful via Google");
+    } catch (err) {
+      console.error("Error Happened: ", err.message);
+      alert("Error Happened, Please try again later.");
+    }
+  };
 
-                    </div>
-                    
-                </form>
+  return (
+    <div className="bg-gradient-to-br from-yellow-200 to-white min-h-screen px-6 flex justify-center items-center">
+      <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
+        <h2 className="text-4xl md:text-2xl text-gray-700 mb-6 font-bold text-center">
+          Create Account
+        </h2>
+
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          {/* Name */}
+          <div>
+            <label className="text-md md:text-md font-semibold">Name:</label>
+            <div className="flex gap-2 items-center mt-2 border rounded-md">
+              <User size={26} className="m-2" />
+              <input
+                type="text"
+                className="py-2 bg-gray-50 outline-none w-full"
+                placeholder="Enter your name"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
             </div>
-        </div>
-    )
+          </div>
 
-}
+          {/* Email */}
+          <div>
+            <label className="text-md md:text-md font-semibold">Email:</label>
+            <div className="flex gap-2 items-center mt-2 border rounded-md">
+              <Mail size={26} className="m-2" />
+              <input
+                type="email"
+                className="py-2 bg-gray-50 outline-none w-full"
+                placeholder="Enter your email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
 
-export default Signup
+          {/* Password */}
+          <div>
+            <label className="text-md md:text-md font-semibold">Password:</label>
+            <div className="flex gap-2 items-center mt-2 border rounded-md">
+              <Key size={26} className="m-2" />
+              <input
+                type="password"
+                className="py-2 bg-gray-50 outline-none w-full"
+                placeholder="Enter your password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="px-4 py-2 bg-yellow-500 rounded-lg font-semibold text-lg shadow-lg w-full mt-6 hover:bg-yellow-400"
+          >
+            Signup
+          </button>
+        </form>
+
+        {/* Google Signup */}
+        <button
+          className="px-4 py-2 bg-blue-500 rounded-lg font-semibold text-lg shadow-lg w-full mt-6 hover:bg-blue-400"
+          onClick={handleGoogle}
+        >
+          Signup with Google
+        </button>
+
+        <p className="text-center text-md mt-8">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="text-blue-500 font-semibold hover:text-blue-400"
+          >
+            Login
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Signup;

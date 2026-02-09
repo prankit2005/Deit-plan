@@ -1,73 +1,105 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Dumbbell, Menu, X } from 'lucide-react'
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { Dumbbell, Menu, X } from "lucide-react";
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false)
-
-  const menu = [
-    { label: "Home", path: "/" },
-    { label: "About", path: "/about" },
-    { label: "Contact", path: "/contact" },
-    { label: "Login", path: "/login" },
-  ]
+  const [open, setOpen] = useState(false);
 
   return (
-    <nav className="bg-white sticky top-0 z-50 shadow-md">
-      <div className="mx-auto px-6 py-4 flex justify-between items-center">
-        
+    <nav className="bg-white shadow-md fixed w-full top-0 left-0 z-50">
+      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         {/* Logo */}
-        <Link to="/" className=" flex gap-3 items-center text-2xl font-semibold text-green-600 ">
-          <Dumbbell size={26}/>
-          <span className='text-yellow-600'>
-            Eat
-            <span className='text-green-600'>
-              Healthy
-            </span>
-          </span> 
+        <Link
+          to="/"
+          className="flex items-center gap-2 text-yellow-500 font-bold text-2xl"
+        >
+          <Dumbbell className="w-6 h-6 text-yellow-500" />
+          SmartFit<span className="text-gray-800">AI</span>
         </Link>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex text-gray-700 gap-8">
-          {menu.map((item) => (
-            <Link
-              key={item.label}
-              to={item.path}
-              className="font-medium hover:text-green-600 transition-colors duration-200"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <div className="hidden md:flex items-center gap-8 text-gray-700 font-semibold">
+          <Link
+            to="/"
+            className="hover:text-yellow-500 transition-colors duration-200"
+          >
+            Home
+          </Link>
+          <Link
+            to="/about"
+            className="hover:text-yellow-500 transition-colors duration-200"
+          >
+            About
+          </Link>
+          <Link
+            to="/plans"
+            className="hover:text-yellow-500 transition-colors duration-200"
+          >
+            Plans
+          </Link>
+          <Link
+            to="/login"
+            className="hover:text-yellow-500 transition-colors duration-200"
+          >
+            Login
+          </Link>
+
+<Link
+  to="/signup"
+  className="bg-yellow-400 px-4 py-2 rounded-full text-black font-medium hover:bg-yellow-300 transition"
+>
+  Signup
+</Link>
         </div>
 
         {/* Mobile Menu Button */}
         <button
-          className="md:hidden text-gray-700"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => setOpen(!open)}
+          className="md:hidden text-gray-800 focus:outline-none"
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+          {open ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
 
-      {/* Mobile Dropdown Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white shadow-inner border-t border-gray-100">
-          <div className="flex flex-col items-center py-4 space-y-3">
-            {menu.map((item) => (
-              <Link
-                key={item.label}
-                to={item.path}
-                className="text-gray-700 font-medium hover:text-green-600 transition-colors duration-200"
-                onClick={() => setIsOpen(false)} // close on click
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+      {/* Mobile Dropdown */}
+      {open && (
+        <div className="md:hidden bg-white shadow-lg flex flex-col items-center py-6 space-y-4 text-gray-700 font-semibold">
+          <Link
+            to="/"
+            onClick={() => setOpen(false)}
+            className="hover:text-yellow-500"
+          >
+            Home
+          </Link>
+          <Link
+            to="/about"
+            onClick={() => setOpen(false)}
+            className="hover:text-yellow-500"
+          >
+            About
+          </Link>
+          <Link
+            to="/plans"
+            onClick={() => setOpen(false)}
+            className="hover:text-yellow-500"
+          >
+            Plans
+          </Link>
+          <Link
+            to="/login"
+            onClick={() => setOpen(false)}
+            className="hover:text-yellow-500"
+          >
+            Login
+          </Link>
+
+          <button className="bg-yellow-400 px-6 py-2 rounded-full text-black font-medium hover:bg-yellow-300 transition">
+            Signup
+          </button>
         </div>
       )}
     </nav>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;
